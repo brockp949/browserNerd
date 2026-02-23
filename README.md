@@ -80,12 +80,24 @@ Hacker News front page:
 
 ## Quick Start
 
-### Requirements
+### Add to Gemini CLI (Recommended)
+
+You can easily install BrowserNERD directly into your local Gemini CLI environment using the official extension manager. Because BrowserNERD publishes cross-platform binaries, you do not need Go installed!
+
+```bash
+gemini extensions install https://github.com/theRebelliousNerd/browserNerd
+```
+
+Once installed, Gemini will automatically have access to all 37 BrowserNERD tools and the custom `GEMINI.md` context file that teaches it how to use Mangle and token-efficient causal reasoning.
+
+### Build from Source
+
+#### Requirements
 
 - **Go 1.21+** - Required to build the MCP server
 - **Chrome/Chromium** - Browser to automate (auto-detected or configurable)
 
-### Build & Run
+#### Build & Run
 
 ```bash
 # Clone the repository

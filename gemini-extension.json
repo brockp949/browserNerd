@@ -1,0 +1,12 @@
+{
+  "name": "browsernerd",
+  "version": "1.0.0",
+  "description": "Token-efficient browser automation server built natively for the Model Context Protocol (MCP)",
+  "mcpServers": {
+    "browserNerd": {
+      "command": "go",
+      "args": ["run", "${extensionPath}${/}mcp-server${/}cmd${/}server${/}main.go"],
+      "cwd": "${extensionPath}"
+    }
+  }
+}

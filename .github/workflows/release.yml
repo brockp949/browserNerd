@@ -1,0 +1,77 @@
+name: Release Extension
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.23.0'
+
+      - name: Build and Package
+        run: |
+          mkdir release
+          
+          # Linux x64
+          GOOS=linux GOARCH=amd64 go build -o release/browsernerd-linux mcp-server/cmd/server/main.go
+          mkdir tmp_linux
+          cp release/browsernerd-linux tmp_linux/browsernerd
+          cp gemini-extension.json tmp_linux/
+          cp GEMINI.md tmp_linux/
+          tar -czvf release/linux.x64.browsernerd.tar.gz -C tmp_linux .
+          rm -rf tmp_linux
+          
+          # Linux arm64
+          GOOS=linux GOARCH=arm64 go build -o release/browsernerd-linux-arm64 mcp-server/cmd/server/main.go
+          mkdir tmp_linux_arm64
+          cp release/browsernerd-linux-arm64 tmp_linux_arm64/browsernerd
+          cp gemini-extension.json tmp_linux_arm64/
+          cp GEMINI.md tmp_linux_arm64/
+          tar -czvf release/linux.arm64.browsernerd.tar.gz -C tmp_linux_arm64 .
+          rm -rf tmp_linux_arm64
+
+          # Darwin arm64 (Apple Silicon)
+          GOOS=darwin GOARCH=arm64 go build -o release/browsernerd-darwin mcp-server/cmd/server/main.go
+          mkdir tmp_darwin
+          cp release/browsernerd-darwin tmp_darwin/browsernerd
+          cp gemini-extension.json tmp_darwin/
+          cp GEMINI.md tmp_darwin/
+          tar -czvf release/darwin.arm64.browsernerd.tar.gz -C tmp_darwin .
+          rm -rf tmp_darwin
+          
+          # Darwin x64 (Intel Macs)
+          GOOS=darwin GOARCH=amd64 go build -o release/browsernerd-darwin-x64 mcp-server/cmd/server/main.go
+          mkdir tmp_darwin_x64
+          cp release/browsernerd-darwin-x64 tmp_darwin_x64/browsernerd
+          cp gemini-extension.json tmp_darwin_x64/
+          cp GEMINI.md tmp_darwin_x64/
+          tar -czvf release/darwin.x64.browsernerd.tar.gz -C tmp_darwin_x64 .
+          rm -rf tmp_darwin_x64
+
+          # Windows x64
+          GOOS=windows GOARCH=amd64 go build -o release/browsernerd.exe mcp-server/cmd/server/main.go
+          mkdir tmp_win32
+          cp release/browsernerd.exe tmp_win32/browsernerd.exe
+          cp gemini-extension.json tmp_win32/
+          cp GEMINI.md tmp_win32/
+          cd tmp_win32
+          zip -r ../release/win32.x64.browsernerd.zip .
+          cd ..
+          rm -rf tmp_win32
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            release/darwin.arm64.browsernerd.tar.gz
+            release/darwin.x64.browsernerd.tar.gz
+            release/linux.arm64.browsernerd.tar.gz
+            release/linux.x64.browsernerd.tar.gz
+            release/win32.x64.browsernerd.zip
